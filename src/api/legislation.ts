@@ -1,18 +1,15 @@
 import { mapBill } from './mapBill'
-import type { BillType, LegislationApiResponse, LegislationPage } from '../types/legislation'
+import type { Bill, BillType, LegislationApiResponse, LegislationPage } from '../types/legislation'
 
 const LEGISLATION_API = 'https://api.oireachtas.ie/v1/legislation'
-const FILTER_BATCH_SIZE = 100
+const FETCH_BATCH_SIZE = 1000
 
-interface FetchLegislationParams {
+interface FetchBatchParams {
   skip: number
   limit: number
 }
 
-async function fetchLegislationBatch({
-  skip,
-  limit,
-}: FetchLegislationParams): Promise<LegislationPage> {
+async function fetchBatch({ skip, limit }: FetchBatchParams): Promise<LegislationPage> {
   const url = new URL(LEGISLATION_API)
   url.searchParams.set('skip', String(skip))
   url.searchParams.set('limit', String(limit))
@@ -32,62 +29,29 @@ async function fetchLegislationBatch({
   }
 }
 
-async function fetchFilteredPage(
-  page: number,
-  pageSize: number,
-  billType: BillType,
-): Promise<LegislationPage> {
-  const targetSkip = page * pageSize
-  let skipped = 0
-  const bills: LegislationPage['bills'] = []
-  let apiSkip = 0
-  let totalCount = 0
-  let hasMore = true
-
-  while (bills.length < pageSize && hasMore) {
-    const batch = await fetchLegislationBatch({
-      skip: apiSkip,
-      limit: FILTER_BATCH_SIZE,
-    })
-
-    totalCount = batch.totalCount
-    const matching = batch.bills.filter((bill) => bill.billType === billType)
-
-    for (const bill of matching) {
-      if (skipped < targetSkip) {
-        skipped++
-        continue
-      }
-
-      bills.push(bill)
-
-      if (bills.length >= pageSize) {
-        break
-      }
-    }
-
-    apiSkip += batch.bills.length
-    hasMore = batch.hasMore
-  }
-
-  return {
-    bills,
-    totalCount,
-    hasMore: bills.length === pageSize && hasMore,
-  }
-}
-
 export async function fetchLegislationPage(
   page: number,
   pageSize: number,
-  billType: BillType | null,
 ): Promise<LegislationPage> {
-  if (!billType) {
-    return fetchLegislationBatch({
-      skip: page * pageSize,
-      limit: pageSize,
-    })
+  return fetchBatch({ skip: page * pageSize, limit: pageSize })
+}
+
+/**
+ * Fetches all bills matching the given type by exhausting the API in
+ * large batches. The result is intended to be cached in the calling hook
+ * so that subsequent page changes are instant client-side slices.
+ */
+export async function fetchAllBillsByType(billType: BillType): Promise<Bill[]> {
+  const collected: Bill[] = []
+  let skip = 0
+
+  while (true) {
+    const batch = await fetchBatch({ skip, limit: FETCH_BATCH_SIZE })
+    collected.push(...batch.bills.filter((b) => b.billType === billType))
+
+    if (!batch.hasMore) break
+    skip += batch.bills.length
   }
 
-  return fetchFilteredPage(page, pageSize, billType)
+  return collected
 }

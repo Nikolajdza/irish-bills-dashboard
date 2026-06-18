@@ -18,31 +18,11 @@ interface BillsTableProps {
   page: number
   pageSize: number
   totalCount: number
-  hasMore: boolean
-  isFiltered: boolean
   loading: boolean
   error: string | null
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
-}
-
-function getPaginationCount(
-  page: number,
-  pageSize: number,
-  rowCount: number,
-  totalCount: number,
-  hasMore: boolean,
-  isFiltered: boolean,
-): number {
-  if (!isFiltered) {
-    return totalCount
-  }
-
-  if (hasMore) {
-    return (page + 1) * pageSize + 1
-  }
-
-  return page * pageSize + rowCount
+  onRowClick: (bill: Bill) => void
 }
 
 export function BillsTable({
@@ -50,22 +30,12 @@ export function BillsTable({
   page,
   pageSize,
   totalCount,
-  hasMore,
-  isFiltered,
   loading,
   error,
   onPageChange,
   onPageSizeChange,
+  onRowClick,
 }: BillsTableProps) {
-  const paginationCount = getPaginationCount(
-    page,
-    pageSize,
-    bills.length,
-    totalCount,
-    hasMore,
-    isFiltered,
-  )
-
   return (
     <Paper>
       {error ? (
@@ -99,7 +69,12 @@ export function BillsTable({
               </TableRow>
             ) : (
               bills.map((bill) => (
-                <TableRow key={bill.id} hover>
+                <TableRow
+                  key={bill.id}
+                  hover
+                  onClick={() => onRowClick(bill)}
+                  sx={{ cursor: 'pointer' }}
+                >
                   <TableCell>{bill.billNumber}</TableCell>
                   <TableCell>{bill.billType}</TableCell>
                   <TableCell>{bill.status}</TableCell>
@@ -113,7 +88,7 @@ export function BillsTable({
 
       <TablePagination
         component="div"
-        count={paginationCount}
+        count={totalCount}
         page={page}
         onPageChange={(_, nextPage) => onPageChange(nextPage)}
         rowsPerPage={pageSize}
@@ -122,9 +97,6 @@ export function BillsTable({
           onPageChange(0)
         }}
         rowsPerPageOptions={[5, 10, 25]}
-        labelDisplayedRows={({ from, to }) =>
-          isFiltered ? `${from}–${to}` : `${from}–${to} of ${totalCount}`
-        }
       />
     </Paper>
   )

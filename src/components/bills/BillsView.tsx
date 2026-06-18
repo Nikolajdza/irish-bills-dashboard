@@ -1,5 +1,8 @@
 import { Box } from '@mui/material'
+import { useState } from 'react'
 import { useBills } from '../../hooks/useBills'
+import type { Bill } from '../../types/legislation'
+import { BillDetailModal } from './BillDetailModal'
 import { BillTypeFilter } from './BillTypeFilter'
 import { BillsTable } from './BillsTable'
 
@@ -9,7 +12,6 @@ export function BillsView() {
     page,
     pageSize,
     totalCount,
-    hasMore,
     billType,
     loading,
     error,
@@ -17,6 +19,16 @@ export function BillsView() {
     setPageSize,
     setBillType,
   } = useBills()
+
+  const [selectedBill, setSelectedBill] = useState<Bill | null>(null)
+
+  const handleRowClick = (bill: Bill) => {
+    setSelectedBill(bill)
+  }
+
+  const handleModalClose = () => {
+    setSelectedBill(null)
+  }
 
   return (
     <Box>
@@ -29,12 +41,17 @@ export function BillsView() {
         page={page}
         pageSize={pageSize}
         totalCount={totalCount}
-        hasMore={hasMore}
-        isFiltered={billType !== null}
         loading={loading}
         error={error}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
+        onRowClick={handleRowClick}
+      />
+
+      <BillDetailModal
+        bill={selectedBill}
+        open={selectedBill !== null}
+        onClose={handleModalClose}
       />
     </Box>
   )
