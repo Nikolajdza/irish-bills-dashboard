@@ -2,7 +2,10 @@ import { mapBill } from './mapBill'
 import type { Bill, BillType, LegislationApiResponse, LegislationPage } from '../types/legislation'
 
 const LEGISLATION_API = 'https://api.oireachtas.ie/v1/legislation'
-const FETCH_BATCH_SIZE = 1000
+
+// The API has no billType filter param, so filtered requests require
+// client-side scanning. 1000 per batch keeps round-trips low.
+const FILTER_SCAN_BATCH = 1000
 
 interface FetchBatchParams {
   skip: number
@@ -36,22 +39,29 @@ export async function fetchLegislationPage(
   return fetchBatch({ skip: page * pageSize, limit: pageSize })
 }
 
-/**
- * Fetches all bills matching the given type by exhausting the API in
- * large batches. The result is intended to be cached in the calling hook
- * so that subsequent page changes are instant client-side slices.
- */
-export async function fetchAllBillsByType(billType: BillType): Promise<Bill[]> {
-  const collected: Bill[] = []
-  let skip = 0
+export interface FilterScanResult {
+  bills: Bill[]
+  nextApiSkip: number
+  exhausted: boolean
+}
 
-  while (true) {
-    const batch = await fetchBatch({ skip, limit: FETCH_BATCH_SIZE })
-    collected.push(...batch.bills.filter((b) => b.billType === billType))
+export async function scanForFilteredBills(
+  billType: BillType,
+  fromApiSkip: number,
+  targetCount: number,
+): Promise<FilterScanResult> {
+  const bills: Bill[] = []
+  let apiSkip = fromApiSkip
 
-    if (!batch.hasMore) break
-    skip += batch.bills.length
+  while (bills.length < targetCount) {
+    const batch = await fetchBatch({ skip: apiSkip, limit: FILTER_SCAN_BATCH })
+    bills.push(...batch.bills.filter((b) => b.billType === billType))
+    apiSkip += batch.bills.length
+
+    if (!batch.hasMore) {
+      return { bills, nextApiSkip: apiSkip, exhausted: true }
+    }
   }
 
-  return collected
+  return { bills, nextApiSkip: apiSkip, exhausted: false }
 }

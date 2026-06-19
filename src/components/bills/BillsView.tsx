@@ -12,6 +12,7 @@ export function BillsView() {
     page,
     pageSize,
     totalCount,
+    scanComplete,
     billType,
     loading,
     error,
@@ -33,6 +34,7 @@ export function BillsView() {
         page={page}
         pageSize={pageSize}
         totalCount={totalCount}
+        scanComplete={scanComplete}
         loading={loading}
         error={error}
         showFavourite
@@ -42,6 +44,7 @@ export function BillsView() {
       />
 
       <BillDetailModal
+        key={selectedBill?.id}
         bill={selectedBill}
         open={selectedBill !== null}
         onClose={() => setSelectedBill(null)}

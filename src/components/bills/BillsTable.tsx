@@ -2,23 +2,29 @@ import {
   Alert,
   Box,
   CircularProgress,
+  MenuItem,
+  Pagination,
   Paper,
+  Select,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
+  Typography,
 } from '@mui/material'
 import type { Bill } from '../../types/legislation'
 import { BillTableRow } from './BillTableRow'
+
+const ROWS_PER_PAGE_OPTIONS = [5, 10, 25]
 
 interface BillsTableProps {
   bills: Bill[]
   page: number
   pageSize: number
   totalCount: number
+  scanComplete: boolean
   loading: boolean
   error: string | null
   showFavourite?: boolean
@@ -32,6 +38,7 @@ export function BillsTable({
   page,
   pageSize,
   totalCount,
+  scanComplete,
   loading,
   error,
   showFavourite = false,
@@ -40,6 +47,13 @@ export function BillsTable({
   onRowClick,
 }: BillsTableProps) {
   const colSpan = showFavourite ? 5 : 4
+
+  // page+2 keeps "next" active while total is still unknown
+  const knownPages = totalCount > 0 ? Math.ceil(totalCount / pageSize) : 1
+  const pageCount = scanComplete ? knownPages : Math.max(knownPages, page + 2)
+
+  const from = totalCount === 0 ? 0 : page * pageSize + 1
+  const to = Math.min((page + 1) * pageSize, totalCount)
 
   return (
     <Paper>
@@ -87,18 +101,60 @@ export function BillsTable({
         </Table>
       </TableContainer>
 
-      <TablePagination
-        component="div"
-        count={totalCount}
-        page={page}
-        onPageChange={(_, nextPage) => onPageChange(nextPage)}
-        rowsPerPage={pageSize}
-        onRowsPerPageChange={(event) => {
-          onPageSizeChange(Number(event.target.value))
-          onPageChange(0)
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1,
+          px: 2,
+          py: 1.5,
+          borderTop: 1,
+          borderColor: 'divider',
         }}
-        rowsPerPageOptions={[5, 10, 25]}
-      />
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Typography variant="body2" color="text.secondary">
+            Rows per page:
+          </Typography>
+          <Select
+            size="small"
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            disabled={loading}
+            sx={{ fontSize: '0.875rem' }}
+          >
+            {ROWS_PER_PAGE_OPTIONS.map((n) => (
+              <MenuItem key={n} value={n}>
+                {n}
+              </MenuItem>
+            ))}
+          </Select>
+
+          {totalCount > 0 && (
+            <Typography variant="body2" color="text.secondary">
+              {from}–{to} of{' '}
+              {scanComplete
+                ? totalCount.toLocaleString()
+                : `${totalCount.toLocaleString()}+ (scanning…)`}
+            </Typography>
+          )}
+        </Box>
+
+        <Pagination
+          count={pageCount}
+          page={page + 1}
+          onChange={(_, p) => onPageChange(p - 1)}
+          disabled={loading}
+          siblingCount={1}
+          boundaryCount={1}
+          showFirstButton
+          showLastButton={scanComplete}
+          size="small"
+          color="primary"
+        />
+      </Box>
     </Paper>
   )
 }

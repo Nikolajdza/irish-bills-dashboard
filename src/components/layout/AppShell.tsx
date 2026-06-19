@@ -7,13 +7,26 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 4 }}>
-      <Container maxWidth="lg">
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h4" component="h1">
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+      <Box
+        component="header"
+        sx={{
+          bgcolor: 'primary.main',
+          color: 'white',
+          py: 2.5,
+          px: 0,
+          mb: 4,
+          boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
+        }}
+      >
+        <Container maxWidth="lg">
+          <Typography variant="h4" component="h1" sx={{ color: 'inherit' }}>
             Oireachtas Bills
           </Typography>
-        </Box>
+        </Container>
+      </Box>
+
+      <Container maxWidth="lg" sx={{ pb: 6 }}>
         {children}
       </Container>
     </Box>

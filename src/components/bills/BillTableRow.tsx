@@ -1,9 +1,14 @@
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
-import { IconButton, TableCell, TableRow, Tooltip } from '@mui/material'
+import { Chip, IconButton, TableCell, TableRow, Tooltip } from '@mui/material'
 import type { MouseEvent } from 'react'
 import { selectIsFavourite, useFavouritesStore } from '../../store/favouritesStore'
-import type { Bill } from '../../types/legislation'
+import type { Bill, BillType } from '../../types/legislation'
+
+const BILL_TYPE_CHIP_COLOR: Record<BillType, 'success' | 'default'> = {
+  Public: 'success',
+  Private: 'default',
+}
 
 interface BillTableRowProps {
   bill: Bill
@@ -26,8 +31,15 @@ export function BillTableRow({ bill, showFavourite, onClick }: BillTableRowProps
 
   return (
     <TableRow hover onClick={() => onClick(bill)} sx={{ cursor: 'pointer' }}>
-      <TableCell>{bill.billNumber}</TableCell>
-      <TableCell>{bill.billType}</TableCell>
+      <TableCell sx={{ fontWeight: 500 }}>{bill.billNumber}</TableCell>
+      <TableCell>
+        <Chip
+          label={bill.billType}
+          color={BILL_TYPE_CHIP_COLOR[bill.billType]}
+          variant="outlined"
+          size="small"
+        />
+      </TableCell>
       <TableCell>{bill.status}</TableCell>
       <TableCell>{bill.sponsor}</TableCell>
       {showFavourite && (

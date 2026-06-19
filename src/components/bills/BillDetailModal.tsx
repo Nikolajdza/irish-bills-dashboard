@@ -1,3 +1,4 @@
+import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
   Dialog,
@@ -8,7 +9,6 @@ import {
   Tabs,
   Typography,
 } from '@mui/material'
-import CloseIcon from '@mui/icons-material/Close'
 import { useState } from 'react'
 import type { Bill } from '../../types/legislation'
 

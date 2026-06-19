@@ -2,30 +2,36 @@ import { create } from 'zustand'
 import type { Bill } from '../types/legislation'
 
 interface FavouritesState {
-  favourites: Map<string, Bill>
+  favouriteIds: Set<string>
+  favouritesList: Bill[]
   toggleFavourite: (bill: Bill) => void
 }
 
 export const useFavouritesStore = create<FavouritesState>((set) => ({
-  favourites: new Map(),
+  favouriteIds: new Set(),
+  favouritesList: [],
 
   toggleFavourite: (bill: Bill) => {
-    console.log(`Dispatch favorite request: ${bill.id}`)
-
     set((state) => {
-      const next = new Map(state.favourites)
-      if (next.has(bill.id)) {
-        next.delete(bill.id)
+      const nextIds = new Set(state.favouriteIds)
+      let nextList: Bill[]
+
+      if (nextIds.has(bill.id)) {
+        nextIds.delete(bill.id)
+        nextList = state.favouritesList.filter((b) => b.id !== bill.id)
       } else {
-        next.set(bill.id, bill)
+        nextIds.add(bill.id)
+        nextList = [...state.favouritesList, bill]
       }
-      return { favourites: next }
+
+      return { favouriteIds: nextIds, favouritesList: nextList }
     })
   },
 }))
 
-export const selectFavouritesList = (state: FavouritesState): Bill[] =>
-  Array.from(state.favourites.values())
+export const selectFavouritesList = (state: FavouritesState): Bill[] => state.favouritesList
 
-export const selectIsFavourite = (id: string) => (state: FavouritesState) =>
-  state.favourites.has(id)
+export const selectIsFavourite =
+  (id: string) =>
+  (state: FavouritesState): boolean =>
+    state.favouriteIds.has(id)
