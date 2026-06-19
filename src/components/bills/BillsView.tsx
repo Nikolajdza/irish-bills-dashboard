@@ -22,14 +22,6 @@ export function BillsView() {
 
   const [selectedBill, setSelectedBill] = useState<Bill | null>(null)
 
-  const handleRowClick = (bill: Bill) => {
-    setSelectedBill(bill)
-  }
-
-  const handleModalClose = () => {
-    setSelectedBill(null)
-  }
-
   return (
     <Box>
       <Box sx={{ mb: 2 }}>
@@ -43,15 +35,16 @@ export function BillsView() {
         totalCount={totalCount}
         loading={loading}
         error={error}
+        showFavourite
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
-        onRowClick={handleRowClick}
+        onRowClick={setSelectedBill}
       />
 
       <BillDetailModal
         bill={selectedBill}
         open={selectedBill !== null}
-        onClose={handleModalClose}
+        onClose={() => setSelectedBill(null)}
       />
     </Box>
   )

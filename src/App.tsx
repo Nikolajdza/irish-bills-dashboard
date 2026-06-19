@@ -1,5 +1,5 @@
 import { CssBaseline, ThemeProvider } from '@mui/material'
-import { BillsView } from './components/bills/BillsView'
+import { BillsPage } from './components/bills/BillsPage'
 import { AppShell } from './components/layout/AppShell'
 import { theme } from './theme/theme'
 
@@ -8,7 +8,7 @@ function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <AppShell>
-        <BillsView />
+        <BillsPage />
       </AppShell>
     </ThemeProvider>
   )
