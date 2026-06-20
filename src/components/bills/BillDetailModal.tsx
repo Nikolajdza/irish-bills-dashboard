@@ -1,16 +1,18 @@
 import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
+  Chip,
   Dialog,
   DialogContent,
   DialogTitle,
+  Divider,
   IconButton,
   Tab,
   Tabs,
   Typography,
 } from '@mui/material'
 import { useState } from 'react'
-import type { Bill } from '../../types/legislation'
+import type { Bill, BillType } from '../../types/legislation'
 
 interface BillDetailModalProps {
   bill: Bill | null
@@ -24,6 +26,11 @@ const TABS: Array<{ label: string; key: TabIndex }> = [
   { label: 'English', key: 0 },
   { label: 'Gaeilge', key: 1 },
 ]
+
+const BILL_TYPE_COLOR: Record<BillType, 'success' | 'default'> = {
+  Public: 'success',
+  Private: 'default',
+}
 
 export function BillDetailModal({ bill, open, onClose }: BillDetailModalProps) {
   const [activeTab, setActiveTab] = useState<TabIndex>(0)
@@ -45,8 +52,21 @@ export function BillDetailModal({ bill, open, onClose }: BillDetailModalProps) {
       fullWidth
       aria-labelledby="bill-detail-title"
     >
-      <DialogTitle id="bill-detail-title" sx={{ pr: 6 }}>
-        Bill {bill.billNumber}
+      <DialogTitle id="bill-detail-title" sx={{ pr: 6, pb: 1.5 }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}>
+          Bill details
+        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+          <Typography variant="h6" component="span">
+            {bill.billNumber}
+          </Typography>
+          <Chip
+            label={bill.billType}
+            color={BILL_TYPE_COLOR[bill.billType]}
+            variant="outlined"
+            size="small"
+          />
+        </Box>
         <IconButton
           aria-label="Close bill details"
           onClick={onClose}
@@ -57,7 +77,28 @@ export function BillDetailModal({ bill, open, onClose }: BillDetailModalProps) {
         </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers sx={{ p: 0 }}>
+      <Box sx={{ px: 3, pb: 1.5, display: 'flex', gap: 3 }}>
+        <Box>
+          <Typography variant="caption" color="text.secondary" display="block">
+            Status
+          </Typography>
+          <Typography variant="body2" fontWeight={500}>
+            {bill.status}
+          </Typography>
+        </Box>
+        <Box>
+          <Typography variant="caption" color="text.secondary" display="block">
+            Sponsor
+          </Typography>
+          <Typography variant="body2" fontWeight={500}>
+            {bill.sponsor}
+          </Typography>
+        </Box>
+      </Box>
+
+      <Divider />
+
+      <DialogContent dividers={false} sx={{ p: 0 }}>
         <Tabs
           value={activeTab}
           onChange={(_, value: TabIndex) => setActiveTab(value)}
@@ -84,7 +125,9 @@ export function BillDetailModal({ bill, open, onClose }: BillDetailModalProps) {
             sx={{ p: 3 }}
           >
             {activeTab === tab.key && (
-              <Typography variant="body1">{titleByTab[tab.key]}</Typography>
+              <Typography variant="body1" sx={{ lineHeight: 1.7 }}>
+                {titleByTab[tab.key]}
+              </Typography>
             )}
           </Box>
         ))}

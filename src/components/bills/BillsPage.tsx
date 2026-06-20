@@ -16,7 +16,12 @@ export function BillsPage() {
         value={activeTab}
         onChange={(_, value: TabValue) => setActiveTab(value)}
         aria-label="Bills view"
-        sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
+        sx={{
+          mb: 3,
+          borderBottom: 1,
+          borderColor: 'divider',
+          '& .MuiTab-root': { px: 2.5 },
+        }}
       >
         <Tab label="All Bills" id="tab-all" aria-controls="tabpanel-all" />
         <Tab

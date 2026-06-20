@@ -1,8 +1,7 @@
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material'
-import type { SelectChangeEvent } from '@mui/material'
+import { ToggleButton, ToggleButtonGroup } from '@mui/material'
 import type { BillType } from '../../types/legislation'
 
-const BILL_TYPE_OPTIONS: Array<{ value: BillType | 'all'; label: string }> = [
+const OPTIONS: Array<{ value: BillType | 'all'; label: string }> = [
   { value: 'all', label: 'All types' },
   { value: 'Public', label: 'Public' },
   { value: 'Private', label: 'Private' },
@@ -15,28 +14,43 @@ interface BillTypeFilterProps {
 }
 
 export function BillTypeFilter({ value, onChange, disabled = false }: BillTypeFilterProps) {
-  const handleChange = (event: SelectChangeEvent) => {
-    const nextValue = event.target.value
-    onChange(nextValue === 'all' ? null : (nextValue as BillType))
+  const handleChange = (_: React.MouseEvent, next: string | null) => {
+    if (next === null) return
+    onChange(next === 'all' ? null : (next as BillType))
   }
 
   return (
-    <FormControl size="small" sx={{ minWidth: 180 }}>
-      <InputLabel id="bill-type-filter-label">Bill type</InputLabel>
-      <Select
-        labelId="bill-type-filter-label"
-        id="bill-type-filter"
-        value={value ?? 'all'}
-        label="Bill type"
-        onChange={handleChange}
-        disabled={disabled}
-      >
-        {BILL_TYPE_OPTIONS.map((option) => (
-          <MenuItem key={option.value} value={option.value}>
-            {option.label}
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <ToggleButtonGroup
+      value={value ?? 'all'}
+      exclusive
+      onChange={handleChange}
+      size="small"
+      aria-label="Filter by bill type"
+      sx={{
+        '& .MuiToggleButton-root': {
+          border: '1px solid rgba(0,0,0,0.14)',
+          color: 'text.secondary',
+          textTransform: 'none',
+          fontWeight: 500,
+          fontSize: '0.8125rem',
+          px: 2,
+          py: 0.625,
+          lineHeight: 1.5,
+          '&.Mui-selected': {
+            bgcolor: 'primary.main',
+            color: '#fff',
+            borderColor: 'primary.main',
+            '&:hover': { bgcolor: 'primary.dark', borderColor: 'primary.dark' },
+          },
+          '&:hover': { bgcolor: 'rgba(22,155,98,0.06)' },
+        },
+      }}
+    >
+      {OPTIONS.map((opt) => (
+        <ToggleButton key={opt.value} value={opt.value} disabled={disabled}>
+          {opt.label}
+        </ToggleButton>
+      ))}
+    </ToggleButtonGroup>
   )
 }

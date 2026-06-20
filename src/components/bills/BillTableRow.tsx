@@ -1,13 +1,13 @@
 import StarIcon from '@mui/icons-material/Star'
 import StarBorderIcon from '@mui/icons-material/StarBorder'
-import { Chip, IconButton, TableCell, TableRow, Tooltip } from '@mui/material'
+import { Box, IconButton, TableCell, TableRow, Tooltip, Typography } from '@mui/material'
 import type { MouseEvent } from 'react'
 import { selectIsFavourite, useFavouritesStore } from '../../store/favouritesStore'
 import type { Bill, BillType } from '../../types/legislation'
 
-const BILL_TYPE_CHIP_COLOR: Record<BillType, 'success' | 'default'> = {
-  Public: 'success',
-  Private: 'default',
+const BILL_TYPE_BADGE: Record<BillType, { bg: string; color: string }> = {
+  Public: { bg: '#E6F7EE', color: '#0F6E45' },
+  Private: { bg: '#EEEEF6', color: '#4A4A7A' },
 }
 
 interface BillTableRowProps {
@@ -29,21 +29,51 @@ export function BillTableRow({ bill, showFavourite, onClick }: BillTableRowProps
     toggleFavourite(bill)
   }
 
+  const badge = BILL_TYPE_BADGE[bill.billType]
+
   return (
     <TableRow hover onClick={() => onClick(bill)} sx={{ cursor: 'pointer' }}>
-      <TableCell sx={{ fontWeight: 500 }}>{bill.billNumber}</TableCell>
-      <TableCell>
-        <Chip
-          label={bill.billType}
-          color={BILL_TYPE_CHIP_COLOR[bill.billType]}
-          variant="outlined"
-          size="small"
-        />
+      <TableCell sx={{ width: 120 }}>
+        <Typography
+          variant="body2"
+          sx={{
+            fontFamily: '"Roboto Mono", monospace',
+            fontWeight: 500,
+            fontSize: '0.8rem',
+            color: 'primary.dark',
+            letterSpacing: '0.02em',
+          }}
+        >
+          {bill.billNumber}
+        </Typography>
       </TableCell>
-      <TableCell>{bill.status}</TableCell>
-      <TableCell>{bill.sponsor}</TableCell>
+
+      <TableCell sx={{ width: 110 }}>
+        <Box
+          component="span"
+          sx={{
+            display: 'inline-block',
+            bgcolor: badge.bg,
+            color: badge.color,
+            fontWeight: 600,
+            fontSize: '0.7rem',
+            letterSpacing: '0.04em',
+            px: 1,
+            py: 0.3,
+            borderRadius: '4px',
+            lineHeight: 1.6,
+          }}
+        >
+          {bill.billType}
+        </Box>
+      </TableCell>
+
+      <TableCell sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>{bill.status}</TableCell>
+
+      <TableCell sx={{ color: 'text.primary', fontSize: '0.875rem' }}>{bill.sponsor}</TableCell>
+
       {showFavourite && (
-        <TableCell padding="none" align="center">
+        <TableCell padding="none" align="center" sx={{ width: 48 }}>
           <Tooltip title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}>
             <IconButton
               size="small"
@@ -54,7 +84,14 @@ export function BillTableRow({ bill, showFavourite, onClick }: BillTableRowProps
               }
               aria-pressed={isFavourite}
               onClick={handleFavouriteClick}
-              sx={{ color: isFavourite ? 'warning.main' : 'action.disabled' }}
+              sx={{
+                color: isFavourite ? '#F59E0B' : 'action.disabled',
+                transition: 'color 0.15s, transform 0.15s',
+                '&:hover': {
+                  color: isFavourite ? '#D97706' : 'text.secondary',
+                  transform: 'scale(1.15)',
+                },
+              }}
             >
               {isFavourite ? <StarIcon fontSize="small" /> : <StarBorderIcon fontSize="small" />}
             </IconButton>

@@ -4,33 +4,43 @@ import { describe, expect, it, vi } from 'vitest'
 import { BillTypeFilter } from './BillTypeFilter'
 
 describe('BillTypeFilter', () => {
-  it('shows "All types" when value is null', () => {
+  it('renders all three options as buttons', () => {
     render(<BillTypeFilter value={null} onChange={vi.fn()} />)
-    expect(screen.getByRole('combobox')).toHaveTextContent('All types')
+    expect(screen.getByRole('button', { name: 'All types' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Public' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Private' })).toBeInTheDocument()
   })
 
-  it('calls onChange with null when "All types" is selected', async () => {
+  it('"All types" is selected when value is null', () => {
+    render(<BillTypeFilter value={null} onChange={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'All types' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('"Public" is selected when value is "Public"', () => {
+    render(<BillTypeFilter value="Public" onChange={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Public' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('calls onChange with null when "All types" is clicked', async () => {
     const onChange = vi.fn()
     render(<BillTypeFilter value="Public" onChange={onChange} />)
-
-    await userEvent.click(screen.getByRole('combobox'))
-    await userEvent.click(screen.getByRole('option', { name: 'All types' }))
-
+    await userEvent.click(screen.getByRole('button', { name: 'All types' }))
     expect(onChange).toHaveBeenCalledWith(null)
   })
 
-  it('calls onChange with "Private" when Private is selected', async () => {
+  it('calls onChange with "Private" when Private is clicked', async () => {
     const onChange = vi.fn()
     render(<BillTypeFilter value={null} onChange={onChange} />)
-
-    await userEvent.click(screen.getByRole('combobox'))
-    await userEvent.click(screen.getByRole('option', { name: 'Private' }))
-
+    await userEvent.click(screen.getByRole('button', { name: 'Private' }))
     expect(onChange).toHaveBeenCalledWith('Private')
   })
 
-  it('disables the select when disabled prop is true', () => {
+  it('disables all buttons when disabled prop is true', () => {
     render(<BillTypeFilter value={null} onChange={vi.fn()} disabled />)
-    expect(screen.getByRole('combobox')).toHaveAttribute('aria-disabled', 'true')
+    const buttons = screen.getAllByRole('button')
+    buttons.forEach((btn) => expect(btn).toBeDisabled())
   })
 })

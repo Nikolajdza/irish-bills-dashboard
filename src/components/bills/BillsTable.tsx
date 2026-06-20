@@ -1,11 +1,11 @@
 import {
   Alert,
   Box,
-  CircularProgress,
   MenuItem,
   Pagination,
   Paper,
   Select,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -31,6 +31,34 @@ interface BillsTableProps {
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
   onRowClick: (bill: Bill) => void
+}
+
+function SkeletonRows({ count, showFavourite }: { count: number; showFavourite: boolean }) {
+  return (
+    <>
+      {Array.from({ length: count }, (_, i) => (
+        <TableRow key={i}>
+          <TableCell>
+            <Skeleton variant="text" width={72} height={20} />
+          </TableCell>
+          <TableCell>
+            <Skeleton variant="rounded" width={58} height={22} sx={{ borderRadius: '11px' }} />
+          </TableCell>
+          <TableCell>
+            <Skeleton variant="text" width={96} height={20} />
+          </TableCell>
+          <TableCell>
+            <Skeleton variant="text" width="80%" height={20} />
+          </TableCell>
+          {showFavourite && (
+            <TableCell>
+              <Skeleton variant="circular" width={24} height={24} sx={{ mx: 'auto' }} />
+            </TableCell>
+          )}
+        </TableRow>
+      ))}
+    </>
+  )
 }
 
 export function BillsTable({
@@ -64,7 +92,14 @@ export function BillsTable({
       ) : null}
 
       <TableContainer>
-        <Table size="small">
+        <Table size="small" sx={{ tableLayout: 'fixed' }}>
+          <colgroup>
+            <col style={{ width: 120 }} />
+            <col style={{ width: 110 }} />
+            <col style={{ width: 160 }} />
+            <col />
+            {showFavourite && <col style={{ width: 48 }} />}
+          </colgroup>
           <TableHead>
             <TableRow>
               <TableCell>Bill number</TableCell>
@@ -76,14 +111,10 @@ export function BillsTable({
           </TableHead>
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={colSpan} align="center" sx={{ py: 6 }}>
-                  <CircularProgress size={28} />
-                </TableCell>
-              </TableRow>
+              <SkeletonRows count={pageSize} showFavourite={showFavourite} />
             ) : bills.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={colSpan} align="center" sx={{ py: 4 }}>
+                <TableCell colSpan={colSpan} align="center" sx={{ py: 6, color: 'text.disabled' }}>
                   No bills found.
                 </TableCell>
               </TableRow>
@@ -123,16 +154,19 @@ export function BillsTable({
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             disabled={loading}
-            sx={{ fontSize: '0.875rem' }}
+            sx={{
+              fontSize: '0.8125rem',
+              '& .MuiSelect-select': { py: '4px', px: '10px' },
+            }}
           >
             {ROWS_PER_PAGE_OPTIONS.map((n) => (
-              <MenuItem key={n} value={n}>
+              <MenuItem key={n} value={n} sx={{ fontSize: '0.8125rem' }}>
                 {n}
               </MenuItem>
             ))}
           </Select>
 
-          {totalCount > 0 && (
+          {totalCount > 0 && !loading && (
             <Typography variant="body2" color="text.secondary">
               {from}–{to} of{' '}
               {scanComplete
@@ -153,6 +187,16 @@ export function BillsTable({
           showLastButton={scanComplete}
           size="small"
           color="primary"
+          sx={{
+            '& .MuiPaginationItem-root': {
+              borderRadius: '6px',
+              fontWeight: 500,
+              fontSize: '0.8125rem',
+            },
+            '& .MuiPaginationItem-root.Mui-selected': {
+              fontWeight: 700,
+            },
+          }}
         />
       </Box>
     </Paper>

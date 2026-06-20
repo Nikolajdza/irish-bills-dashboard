@@ -1,4 +1,4 @@
-import { Box } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useBills } from '../../hooks/useBills'
 import type { Bill } from '../../types/legislation'
@@ -25,8 +25,24 @@ export function BillsView() {
 
   return (
     <Box>
-      <Box sx={{ mb: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1,
+          mb: 2.5,
+        }}
+      >
         <BillTypeFilter value={billType} onChange={setBillType} disabled={loading} />
+        {totalCount > 0 && (
+          <Typography variant="body2" color="text.secondary">
+            {totalCount.toLocaleString()}
+            {!scanComplete && '+'}{' '}
+            {billType ? `${billType.toLowerCase()} bill${totalCount !== 1 ? 's' : ''}` : 'bills'}
+          </Typography>
+        )}
       </Box>
 
       <BillsTable

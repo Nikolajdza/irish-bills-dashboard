@@ -30,9 +30,14 @@ const defaultProps = {
 }
 
 describe('BillsTable', () => {
-  it('shows a loading spinner while fetching', () => {
-    render(<BillsTable {...defaultProps} loading />)
-    expect(screen.getByRole('progressbar')).toBeInTheDocument()
+  it('shows skeleton rows while loading', () => {
+    render(<BillsTable {...defaultProps} loading pageSize={10} />)
+    // Skeleton renders placeholder cells — the table body should have rows
+    // but no real bill data in them
+    const rows = screen.getAllByRole('row')
+    // header row + 10 skeleton rows
+    expect(rows.length).toBe(11)
+    expect(screen.queryByText('No bills found.')).not.toBeInTheDocument()
   })
 
   it('shows empty state when there are no bills', () => {
